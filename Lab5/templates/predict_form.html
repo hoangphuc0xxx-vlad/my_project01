@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ITA203 Lab 5 - Dự đoán loài hoa Iris</title>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+            background: #f3f6fb;
+            color: #1f2937;
+            margin: 0;
+            padding: 32px 16px;
+        }
+        .container {
+            max-width: 560px;
+            margin: 0 auto;
+            background: #ffffff;
+            border-radius: 12px;
+            padding: 28px;
+            box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+        }
+        h1 { margin-top: 0; font-size: 1.5rem; color: #0f172a; }
+        p.subtitle { color: #64748b; margin-bottom: 24px; }
+        .form-group { margin-bottom: 16px; }
+        label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 6px;
+            font-size: 0.92rem;
+        }
+        input[type="number"] {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 1rem;
+        }
+        input[type="number"]:focus {
+            outline: none;
+            border-color: #2563eb;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+        }
+        button {
+            width: 100%;
+            padding: 12px;
+            background: #2563eb;
+            color: #ffffff;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 8px;
+        }
+        button:hover { background: #1d4ed8; }
+        .alert {
+            margin-top: 20px;
+            padding: 14px 16px;
+            border-radius: 8px;
+        }
+        .alert-success {
+            background: #ecfdf5;
+            border: 1px solid #a7f3d0;
+            color: #065f46;
+        }
+        .alert-error {
+            background: #fef2f2;
+            border: 1px solid #fecaca;
+            color: #991b1b;
+        }
+        ul.probs { margin: 8px 0 0 18px; padding: 0; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Dự đoán loài hoa Iris (ML + FastAPI)</h1>
+        <p class="subtitle">Nhập các thông số kích thước hoa (cm) và nhấn <strong>Dự đoán</strong>.</p>
+
+        <form method="post" action="/predict">
+            <div class="form-group">
+                <label for="sepal_length">Chiều dài đài hoa (Sepal Length - cm)</label>
+                <input type="number" step="0.1" min="0.1" max="20" id="sepal_length" name="sepal_length"
+                       value="{{ form_data.sepal_length if form_data else '5.1' }}" required>
+            </div>
+            <div class="form-group">
+                <label for="sepal_width">Chiều rộng đài hoa (Sepal Width - cm)</label>
+                <input type="number" step="0.1" min="0.1" max="20" id="sepal_width" name="sepal_width"
+                       value="{{ form_data.sepal_width if form_data else '3.5' }}" required>
+            </div>
+            <div class="form-group">
+                <label for="petal_length">Chiều dài cánh hoa (Petal Length - cm)</label>
+                <input type="number" step="0.1" min="0.1" max="20" id="petal_length" name="petal_length"
+                       value="{{ form_data.petal_length if form_data else '1.4' }}" required>
+            </div>
+            <div class="form-group">
+                <label for="petal_width">Chiều rộng cánh hoa (Petal Width - cm)</label>
+                <input type="number" step="0.1" min="0.1" max="20" id="petal_width" name="petal_width"
+                       value="{{ form_data.petal_width if form_data else '0.2' }}" required>
+            </div>
+            <button type="submit">Dự đoán</button>
+        </form>
+
+        {% if result %}
+        <div class="alert alert-success">
+            <strong>Kết quả dự đoán:</strong> {{ result.predicted_label }} (class {{ result.predicted_class }})
+            <ul class="probs">
+                {% for label, prob in result.probabilities.items() %}
+                <li>{{ label }}: {{ "%.2f"|format(prob * 100) }}%</li>
+                {% endfor %}
+            </ul>
+        </div>
+        {% endif %}
+
+        {% if error %}
+        <div class="alert alert-error">
+            <strong>Lỗi:</strong> {{ error }}
+        </div>
+        {% endif %}
+    </div>
+</body>
+</html>

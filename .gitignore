@@ -1,0 +1,17 @@
+# Environment secrets
+.env
+*.env
+!.env.example
+!Lab6/.env.example
+
+# Python virtual environments & cache
+.venv/
+.venv312/
+__pycache__/
+*.py[cod]
+*.log
+
+# Local databases / IDE
+*.db
+.vscode/
+.idea/
